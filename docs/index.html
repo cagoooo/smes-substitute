@@ -78,8 +78,8 @@
   <meta property="og:url" content="https://cagoooo.github.io/smes-substitute/">
   <meta property="og:title" content="石門國小線上調代課系統">
   <meta property="og:description" content="教師查課表、找人代課、節次調課、教學組出單與兼代課鐘點結算一站完成。">
-  <meta property="og:image" content="https://cagoooo.github.io/smes-substitute/og-preview.png?v=2026.11.29-1">
-  <meta property="og:image:secure_url" content="https://cagoooo.github.io/smes-substitute/og-preview.png?v=2026.11.29-1">
+  <meta property="og:image" content="https://cagoooo.github.io/smes-substitute/og-preview.png?v=2026.11.29-2">
+  <meta property="og:image:secure_url" content="https://cagoooo.github.io/smes-substitute/og-preview.png?v=2026.11.29-2">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:type" content="image/png">
@@ -91,7 +91,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="石門國小線上調代課系統">
   <meta name="twitter:description" content="教師查課表、找人代課、節次調課、教學組出單與兼代課鐘點結算一站完成。">
-  <meta name="og-preview.png?v=2026.11.29-1">
+  <meta name="og-preview.png?v=2026.11.29-2">
 
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <!-- 搜尋選單 CSS -->
@@ -254,7 +254,7 @@
       </ul>
       <div class="login-other">
         <p><b>他校老師也想用？</b>操作手冊不用登入就能看，歡迎參考流程、改良成自己學校的版本；想導入請按右下角「聯絡阿凱老師」。</p>
-        <a class="login-btn login-btn--primary" href="guide.html?v=2026.11.29-1" target="_blank" rel="noopener">📘 查看組長操作手冊</a>
+        <a class="login-btn login-btn--primary" href="guide.html?v=2026.11.29-2" target="_blank" rel="noopener">📘 查看組長操作手冊</a>
       </div>
     </section>
     <div id="loginCard">
@@ -319,7 +319,7 @@
   </a>
         </span><div class="d-flex align-items-center gap-2">
         <div id="userBadge" class="user-tag">身分驗證中...</div>
-        <a href="guide.html?v=2026.11.29-1" target="_blank" rel="noopener" class="btn btn-sm btn-outline-light fw-bold" style="font-size:13px; padding:3px 14px; border-radius:20px;" title="組長操作手冊">📘 操作手冊</a>
+        <a href="guide.html?v=2026.11.29-2" target="_blank" rel="noopener" class="btn btn-sm btn-outline-light fw-bold" style="font-size:13px; padding:3px 14px; border-radius:20px;" title="組長操作手冊">📘 操作手冊</a>
         <button id="adminConsoleBtn" onclick="openAdminConsole()" class="btn btn-sm btn-info text-white fw-bold" style="display:none; font-size:13px; padding:3px 14px; border-radius:20px;">⚙️ 系統管理</button>
         <button id="logoutBtn" onclick="logout()" class="btn btn-sm btn-outline-light" style="display:none; font-size:13px; padding:3px 14px; border-radius:20px;">登出</button>
       </div></div>
@@ -2160,7 +2160,7 @@
   <script>
   (function(){
     if(!('serviceWorker' in navigator)) return;
-    var APP_VERSION='2026.11.29-1';   // 與 sw.js 同步
+    var APP_VERSION='2026.11.29-2';   // 與 sw.js 同步
 
     // P0-1: 偵測 Scope 衝突的 Service Worker 並註銷自癒
     var expectedScope = new URL('./', location.href).href;
@@ -2194,7 +2194,6 @@
     // 🔑 真正套用更新：在「點擊當下」才查 reg.waiting，確保等待中的新 SW 一定被 skip-waiting，一次到位
     function applyUpdate() {
       if (UPDATING) return; UPDATING = true;
-      var bar = document.getElementById('sw-update-bar'); if (bar) bar.remove();
       if (SW_REG && SW_REG.waiting) {
         SW_REG.waiting.postMessage({ type: 'SKIP_WAITING' });   // → activate → controllerchange → reload
         setTimeout(function () { location.reload(); }, 1200);   // 保底：controllerchange 沒觸發也會重整
@@ -2203,46 +2202,59 @@
       }
     }
 
-    function triggerUpdate() {
+    function triggerUpdate(d) {
       if (isSafeToSilentUpdate()) {
-        // 靜默換版：設旗標，讓「重整後的新頁面」補跳 2 秒已更新小提示
+        // 靜默換版：設旗標，讓「重整後的新頁面」補跳已更新小提示
         try { sessionStorage.setItem('sw_silent_updated', '1'); } catch(e) {}
         applyUpdate();
       } else {
-        showBar();
+        showBar(d);
       }
     }
 
-    // 靜默更新完成後（新版頁面載入時）跳一個 2 秒非阻斷提示
-    function showUpdatedToast(){
-      if(document.getElementById('sw-updated-toast')) return;
-      var s=document.createElement('style');
-      s.textContent='#sw-updated-toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9999;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;padding:11px 18px;border-radius:14px;box-shadow:0 14px 34px -10px rgba(0,0,0,.5);font:14.5px system-ui,sans-serif;opacity:0;transition:opacity .3s}#sw-updated-toast.show{opacity:1}';
-      document.head.appendChild(s);
-      var t=document.createElement('div'); t.id='sw-updated-toast'; t.setAttribute('role','status');
-      t.textContent='✅ 已更新到最新版 '+APP_VERSION;
-      document.body.appendChild(t);
-      requestAnimationFrame(function(){ t.classList.add('show'); });
-      setTimeout(function(){ t.classList.remove('show'); setTimeout(function(){ t.remove(); }, 350); }, 2600);
+    /* 🔔 新版通知 UI（主系統／手冊／對齊清單共用同一款）：白色卡片＋更新內容＋「稍後／立即更新」；手機放畫面上方避開底部按鈕與網址列 */
+    function swuCss(){ if(document.getElementById('sw-bar-css')) return; var s=document.createElement('style'); s.id='sw-bar-css'; s.textContent='#sw-update-bar,#sw-updated-toast{position:fixed;z-index:10000;left:24px;bottom:24px;box-sizing:border-box;background:#fff;color:#0f172a;border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 2px 6px rgba(15,23,42,.06),0 24px 48px -16px rgba(30,64,175,.38);font:15px/1.5 system-ui,-apple-system,"Segoe UI","Microsoft JhengHei",sans-serif;animation:swuIn .35s cubic-bezier(.2,.8,.2,1) both;text-align:left}#sw-update-bar{width:min(420px,calc(100vw - 48px));display:grid;grid-template-columns:auto 1fr;gap:4px 14px;padding:16px 16px 14px 20px;overflow:hidden}#sw-update-bar::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,#3b82f6,#7c3aed)}#sw-update-bar .swu-ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:23px;background:linear-gradient(135deg,#eff6ff,#f3e8ff)}#sw-update-bar .swu-txt{min-width:0;align-self:center}#sw-update-bar .swu-txt b{display:block;font-size:16.5px;font-weight:800;color:#0f172a}#sw-update-bar .swu-txt small{display:block;color:#64748b;font-size:13.5px;margin-top:2px;word-break:break-word}#sw-update-bar .swu-txt small i{font-style:normal;color:#94a3b8;white-space:nowrap}#sw-update-bar .swu-act{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px;margin-top:10px}#sw-update-bar .swu-act button{font:inherit;font-weight:700;border:none;border-radius:12px;padding:10px 18px;min-height:44px;cursor:pointer;white-space:nowrap;transition:filter .15s,transform .15s,background .15s}#sw-x{background:#f1f5f9;color:#475569}#sw-x:hover{background:#e2e8f0}#sw-go{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;box-shadow:0 3px 0 #1d4ed8;min-width:128px}#sw-go:hover{filter:brightness(1.06)}#sw-go:active{transform:translateY(2px);box-shadow:0 1px 0 #1d4ed8}#sw-go[disabled]{cursor:progress;filter:saturate(.8)}#sw-update-bar .swu-spin{display:inline-block;width:15px;height:15px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:swuSpin .7s linear infinite;vertical-align:-2px;margin-right:7px}#sw-updated-toast{display:flex;align-items:center;gap:10px;padding:12px 18px 12px 14px;max-width:calc(100vw - 48px);font-weight:700;border-color:#bbf7d0}#sw-updated-toast .swu-ok{flex:none;width:28px;height:28px;border-radius:50%;background:#22c55e;color:#fff;display:grid;place-items:center;font-size:15px}#sw-updated-toast small{color:#64748b;font-weight:600}.swu-out{opacity:0!important;transform:translateY(14px)!important;transition:opacity .25s,transform .25s!important}@keyframes swuIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}@keyframes swuInTop{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:none}}@keyframes swuSpin{to{transform:rotate(360deg)}}@media (max-width:600px){#sw-update-bar,#sw-updated-toast{left:12px;right:12px;width:auto;max-width:none;bottom:auto;top:calc(env(safe-area-inset-top,0px) + 12px);animation-name:swuInTop}#sw-update-bar .swu-act button{flex:1}.swu-out{transform:translateY(-14px)!important}}@media (prefers-reduced-motion:reduce){#sw-update-bar,#sw-updated-toast{animation:none}}'; document.head.appendChild(s); }
+    function swuClose(el){ if(!el) return; el.classList.add('swu-out'); setTimeout(function(){ if(el.parentNode) el.remove(); },260); }
+    function swuNote(sm,ver,notes){ sm.textContent=(notes||'重新載入後就能使用最新功能')+'　'; if(ver){ var i=document.createElement('i'); i.textContent='v'+ver; sm.appendChild(i); } }
+    function swuBar(ver,notes,onGo,onLater){
+      swuCss(); var old=document.getElementById('sw-update-bar'); if(old) old.remove();
+      var b=document.createElement('div'); b.id='sw-update-bar'; b.setAttribute('role','status'); b.setAttribute('aria-live','polite');
+      b.innerHTML='<div class="swu-ic" aria-hidden="true">🚀</div><div class="swu-txt"><b>有新版本囉！</b><small></small></div><div class="swu-act"><button id="sw-x" type="button">稍後</button><button id="sw-go" type="button">立即更新</button></div>';
+      swuNote(b.querySelector('small'),ver,notes);
+      document.body.appendChild(b);
+      var go=b.querySelector('#sw-go'), later=b.querySelector('#sw-x');
+      go.onclick=function(){ go.disabled=true; later.disabled=true; go.innerHTML='<span class="swu-spin"></span>更新中…'; onGo(); };
+      later.onclick=function(){ if(onLater) onLater(); swuClose(b); };
+      return b;
     }
+    function swuToast(ver){
+      swuCss(); var t=document.createElement('div'); t.id='sw-updated-toast'; t.setAttribute('role','status');
+      t.innerHTML='<span class="swu-ok" aria-hidden="true">✓</span><span>已更新到最新版 <small></small></span>';
+      t.querySelector('small').textContent='v'+ver; document.body.appendChild(t);
+      setTimeout(function(){ swuClose(t); },3000);
+    }
+
+    // 靜默更新完成後（新版頁面載入時）跳一個 3 秒非阻斷提示
     try {
       if(sessionStorage.getItem('sw_silent_updated')){
         sessionStorage.removeItem('sw_silent_updated');
-        if(document.body) showUpdatedToast();
-        else window.addEventListener('DOMContentLoaded', showUpdatedToast);
+        if(document.body) swuToast(APP_VERSION);
+        else window.addEventListener('DOMContentLoaded', function(){ swuToast(APP_VERSION); });
       }
     } catch(e) {}
 
-    function showBar(){
+    // 顯示「有新版本」卡片；按「稍後」後同一版本這次開啟期間不再跳（換新版才會再提醒）
+    function showBar(d){
+      var ver = d && d.version || '';
+      var key = ver || 'sw';
+      try { if (sessionStorage.getItem('sw_bar_dismiss') === key) return; } catch(e) {}
       if(document.getElementById('sw-update-bar')) return;
-      var s=document.createElement('style');
-      s.textContent='#sw-update-bar{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:12px;background:#1e293b;color:#fff;padding:12px 16px;border-radius:14px;box-shadow:0 14px 34px -10px rgba(0,0,0,.55);font:14.5px system-ui,sans-serif;max-width:calc(100vw - 28px)}#sw-update-bar button{cursor:pointer;border:none;border-radius:9px;font-weight:700;font:inherit}#sw-go{background:linear-gradient(135deg,#60a5fa,#2563eb);color:#fff;padding:8px 15px}#sw-x{background:transparent;color:#94a3b8;padding:6px 9px}';
-      document.head.appendChild(s);
-      var b=document.createElement('div'); b.id='sw-update-bar'; b.setAttribute('role','status');
-      b.innerHTML='<span>✦ 系統有新版本</span><button id="sw-go">重新整理載入</button><button id="sw-x">✕</button>';
-      document.body.appendChild(b);
-      document.getElementById('sw-x').onclick=function(){ b.remove(); };
-      document.getElementById('sw-go').onclick=applyUpdate;
+      var b = swuBar(ver, d && d.notes, applyUpdate, function(){ try { sessionStorage.setItem('sw_bar_dismiss', key); } catch(e) {} });
+      if (!d) {   // 由 SW 事件觸發時還不知道更新內容 → 補查 version.json 填上
+        fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(v){
+          var sm = b.querySelector('.swu-txt small'); if (v && v.version && sm && b.parentNode) swuNote(sm, v.version, v.notes);
+        }).catch(function(){});
+      }
     }
     navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){
       SW_REG = reg;
@@ -2264,7 +2276,7 @@
     });
     // 備胎：version.json 輪詢（SW 事件沒攔到也能提示）。偵測到新版時先叫 SW 抓更新，讓點擊時 reg.waiting 已就緒
     function checkVer(){ fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();})
-      .then(function(d){ if(d&&d.version&&d.version!==APP_VERSION){ if(SW_REG) SW_REG.update().catch(function(){}); triggerUpdate(); } }).catch(function(){}); }
+      .then(function(d){ if(d&&d.version&&d.version!==APP_VERSION){ if(SW_REG) SW_REG.update().catch(function(){}); triggerUpdate(d); } }).catch(function(){}); }
     ['focus','online','pageshow'].forEach(function(ev){ window.addEventListener(ev,checkVer); });
     document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') checkVer(); });
     setTimeout(checkVer,8000); setInterval(checkVer,180000);
