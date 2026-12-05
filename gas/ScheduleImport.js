@@ -153,6 +153,22 @@ function diffScheduleSheets_(classes, supplement) {
   };
 }
 
+/**
+ * 名單缺口：新課表裡有課、但「Email對照表」找不到同名的老師。
+ * 這些老師登入看不到課表，被選為代課時也收不到邀請信（getEmailByName 查無）→ 匯入前後提醒管理員補信箱。
+ */
+function rosterGap_(teacherRows) {
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CONFIG.sheetEmail);
+  if (!sh) return [];
+  var roster = {};
+  sh.getDataRange().getDisplayValues().slice(1).forEach(function (r) {
+    var n = String(r[0] || '').trim();
+    if (n && String(r[1] || '').trim()) roster[n] = true;
+  });
+  return teacherRows.slice(2).map(function (r) { return String(r[1] || '').trim(); })
+    .filter(function (n) { return n && !roster[n]; });
+}
+
 /** 把某張表複製成帶時間戳的備份分頁（若存在） */
 function backupSheet_(ss, name) {
   var sh = ss.getSheetByName(name);
@@ -210,7 +226,8 @@ function importScheduleWithBackup_(classes, supplement) {
       teachers: built.stats.teachers,
       btCells: built.stats.btCells,
       supplementTeachers: built.stats.supplementTeachers,
-      collisions: built.stats.collisions
+      collisions: built.stats.collisions,
+      notInRoster: rosterGap_(built.teacherRows)
     };
   } finally {
     lock.releaseLock();

@@ -78,8 +78,8 @@
   <meta property="og:url" content="https://cagoooo.github.io/smes-substitute/">
   <meta property="og:title" content="石門國小線上調代課系統">
   <meta property="og:description" content="教師查課表、找人代課、節次調課、教學組出單與兼代課鐘點結算一站完成。">
-  <meta property="og:image" content="https://cagoooo.github.io/smes-substitute/og-preview.png?v=2026.11.29-2">
-  <meta property="og:image:secure_url" content="https://cagoooo.github.io/smes-substitute/og-preview.png?v=2026.11.29-2">
+  <meta property="og:image" content="https://cagoooo.github.io/smes-substitute/og-preview.png?v=2026.12.05-1">
+  <meta property="og:image:secure_url" content="https://cagoooo.github.io/smes-substitute/og-preview.png?v=2026.12.05-1">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:type" content="image/png">
@@ -91,7 +91,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="石門國小線上調代課系統">
   <meta name="twitter:description" content="教師查課表、找人代課、節次調課、教學組出單與兼代課鐘點結算一站完成。">
-  <meta name="og-preview.png?v=2026.11.29-2">
+  <meta name="og-preview.png?v=2026.12.05-1">
 
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <!-- 搜尋選單 CSS -->
@@ -254,7 +254,7 @@
       </ul>
       <div class="login-other">
         <p><b>他校老師也想用？</b>操作手冊不用登入就能看，歡迎參考流程、改良成自己學校的版本；想導入請按右下角「聯絡阿凱老師」。</p>
-        <a class="login-btn login-btn--primary" href="guide.html?v=2026.11.29-2" target="_blank" rel="noopener">📘 查看組長操作手冊</a>
+        <a class="login-btn login-btn--primary" href="guide.html?v=2026.12.05-1" target="_blank" rel="noopener">📘 查看組長操作手冊</a>
       </div>
     </section>
     <div id="loginCard">
@@ -319,7 +319,7 @@
   </a>
         </span><div class="d-flex align-items-center gap-2">
         <div id="userBadge" class="user-tag">身分驗證中...</div>
-        <a href="guide.html?v=2026.11.29-2" target="_blank" rel="noopener" class="btn btn-sm btn-outline-light fw-bold" style="font-size:13px; padding:3px 14px; border-radius:20px;" title="組長操作手冊">📘 操作手冊</a>
+        <a href="guide.html?v=2026.12.05-1" target="_blank" rel="noopener" class="btn btn-sm btn-outline-light fw-bold" style="font-size:13px; padding:3px 14px; border-radius:20px;" title="組長操作手冊">📘 操作手冊</a>
         <button id="adminConsoleBtn" onclick="openAdminConsole()" class="btn btn-sm btn-info text-white fw-bold" style="display:none; font-size:13px; padding:3px 14px; border-radius:20px;">⚙️ 系統管理</button>
         <button id="logoutBtn" onclick="logout()" class="btn btn-sm btn-outline-light" style="display:none; font-size:13px; padding:3px 14px; border-radius:20px;">登出</button>
       </div></div>
@@ -2160,7 +2160,7 @@
   <script>
   (function(){
     if(!('serviceWorker' in navigator)) return;
-    var APP_VERSION='2026.11.29-2';   // 與 sw.js 同步
+    var APP_VERSION='2026.12.05-1';   // 與 sw.js 同步
 
     // P0-1: 偵測 Scope 衝突的 Service Worker 並註銷自癒
     var expectedScope = new URL('./', location.href).href;
@@ -2789,6 +2789,9 @@
     } else if (df) {
       html += '<hr class="my-2"><div class="text-muted small">🔍 目前沒有既有課表可比對（首次匯入）。</div>';
     }
+    var gap = stats.notInRoster || [];
+    if (gap.length) html += '<div class="alert alert-warning py-1 px-2 mt-2 mb-2 small">👤 有 <b>' + gap.length + '</b> 位老師有課、但<b>不在登入名單</b>：' +
+      gap.join('、') + '<br>這些老師登入會看不到課表，被選為代課也收不到邀請信。匯入後請到「🔑 教師 Email 授權名單」補上姓名與學校信箱（姓名要和課表一字不差）。</div>';
     if (allWarn.length) html += '<div class="text-warning small">⚠️ 解析警告 ' + allWarn.length + ' 則：<br>' + allWarn.slice(0, 10).join('<br>') + '</div>';
     if (col.length) html += '<div class="alert alert-danger py-1 px-2 mt-2 mb-0 small">有排課衝突，通常代表上傳了重複年級或非班級課表，建議重新確認後再匯入。</div>';
     var pv = document.getElementById('importPreviewArea');
@@ -2806,6 +2809,7 @@
       var msg = '✅ 匯入完成！\n\n班級 ' + r.classes + ' 班\n排課資料庫 ' + r.dbCells + ' 筆\n教師課表 ' + r.teachers +
         ' 位' + (r.supplementTeachers ? '（含本土語 ' + r.supplementTeachers + ' 位）' : '') +
         '\n本土語跨班 ' + r.btCells + '\n排課衝突 ' + (r.collisions.length ? r.collisions.length + ' 筆' : '無') +
+        ((r.notInRoster && r.notInRoster.length) ? '\n\n⚠️ 不在登入名單（請到「教師 Email 授權名單」補信箱）：' + r.notInRoster.join('、') : '') +
         '\n\n已備份：' + (r.backups.length ? r.backups.join('、') : '（原無資料）') +
         '\n\n即將重新整理載入最新課表。';
       alert(msg);

@@ -92,6 +92,7 @@ function doPost(e) {
         var built = buildScheduleSheets_(args[0], args[1]);
         var stats = built.stats;
         stats.diff = diffScheduleSheets_(args[0], args[1]);
+        stats.notInRoster = rosterGap_(built.teacherRows);
         return stats;
       },
       "getEmailList": function () { return getEmailListFor_(email); },
