@@ -1,5 +1,7 @@
 # clasp 憑證與專案對應（含 scriptId，不進公開 repo）
 gas/.clasp.json
+# 各校自己的帳號設定（clasp 會推上 GAS，但不進公開 repo）
+gas/School.local.js
 
 # 暫存
 *.xlsx

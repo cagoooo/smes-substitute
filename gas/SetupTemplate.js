@@ -181,11 +181,10 @@ function writeStartSheet_(ss) {
 function writeEmailSheet_(ss, plan) {
   const sh = resetSheet_(ss, "Email對照表");
   const rows = [["姓名", "信箱", "身分"]];
-  rows.push(["阿凱老師", "ipad@mail2.smes.tyc.edu.tw", "管理員"]);
-  rows.push(["系統維護", "cagooo@gmail.com", "管理員"]);
-  rows.push(["教務主任", "director@mail2.smes.tyc.edu.tw", "行政"]);
+  seedAdmins_().forEach(r => rows.push(r));
+  rows.push(["教務主任", "director@example.com", "行政"]);
   plan.teachers.forEach((t, i) => {
-    rows.push([t.name, "teacher" + Utilities.formatString("%02d", i + 1) + "@mail2.smes.tyc.edu.tw", "教師"]);
+    rows.push([t.name, "teacher" + Utilities.formatString("%02d", i + 1) + "@example.com", "教師"]);
   });
   sh.getRange(1, 1, rows.length, 3).setValues(rows);
   sh.getRange(1, 1, 1, 3).setFontWeight("bold").setBackground("#e8f0fe");

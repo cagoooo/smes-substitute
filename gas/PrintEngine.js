@@ -18,7 +18,7 @@ function onOpen() {
       .addSeparator()
       .addItem('🌐 開啟管理網頁', 'openWebDialog')
       .addSeparator()
-      .addItem('🔑 授權教學組長為管理員', 'addYunChingAsAdmin')
+      .addItem('🔑 授權教學組長為管理員', 'addLeadAsAdmin')
       .addSeparator()
       .addItem('🧹 清除系統快取 (課表變更時執行)', 'clearSystemCache')
       .addSeparator()
@@ -28,15 +28,25 @@ function onOpen() {
 
 /**
  * 🔑 一鍵授權教學組長為管理員並清除快取 (P1)
+ * 信箱取自 School.local.js 的 leadAdminEmail；未設定時跳出輸入框。
  */
-function addYunChingAsAdmin() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sheet = ss.getSheetByName(CONFIG.sheetEmail);
+function addLeadAsAdmin() {
+  const ui = SpreadsheetApp.getUi();
+  let email = String(schoolLocal_().leadAdminEmail || "").toLowerCase().trim();
+  if (!email) {
+    const res = ui.prompt("授權管理員", "請輸入教學組長的 Google 信箱：", ui.ButtonSet.OK_CANCEL);
+    if (res.getSelectedButton() !== ui.Button.OK) return;
+    email = res.getResponseText().toLowerCase().trim();
+  }
+  if (!/^[^@\s]+@[^@\s]+$/.test(email)) {
+    ui.alert("信箱格式不正確，未做任何變更。");
+    return;
+  }
+
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CONFIG.sheetEmail);
   const data = sheet.getDataRange().getDisplayValues();
-  
-  const email = "yunching33@mail2.smes.tyc.edu.tw".toLowerCase().trim();
   let found = false;
-  
+
   // 檢查是否已在名單內，若是則直接更新權限
   for (let i = 1; i < data.length; i++) {
     if (data[i][1].toLowerCase().trim() === email) {
@@ -45,17 +55,16 @@ function addYunChingAsAdmin() {
       break;
     }
   }
-  
+
   // 若不在名單內，則追加一行
   if (!found) {
-    sheet.appendRow(["教學組長", "yunching33@mail2.smes.tyc.edu.tw", "管理員"]);
+    sheet.appendRow(["教學組長", email, "管理員"]);
   }
-  
+
   // 🧹 立即清除 Email 快取，讓更新在網頁端立即生效
-  const cacheKey = "smes_sub_cache_" + CONFIG.sheetEmail;
-  CacheService.getScriptCache().remove(cacheKey);
-  
-  SpreadsheetApp.getUi().alert("🔑 授權成功！\n\n已將教學組長 (yunching33@mail2.smes.tyc.edu.tw) 設定為系統「管理員」。\n名單快取已同步重新整理，該教師此時重新載入調代課系統網頁，即可擁有完整的管理權限。");
+  CacheService.getScriptCache().remove("smes_sub_cache_" + CONFIG.sheetEmail);
+
+  ui.alert("🔑 授權成功！\n\n已將 " + email + " 設定為系統「管理員」。\n該教師重新載入調代課系統網頁即可使用管理功能。");
 }
 
 /**

@@ -9,11 +9,6 @@ const CONFIG = {
   // 允許登入的網域（逗號分隔）。留空字串 = 不限制網域（只靠 Email 對照表名單管控）。
   // 也可在「專案設定 → 指令碼屬性」設 ALLOWED_DOMAINS 覆寫。
   ALLOWED_DOMAINS: PropertiesService.getScriptProperties().getProperty("ALLOWED_DOMAINS") || "",
-  // 🤝 特許協助名冊：跨校/非石門網域的協助帳號，登入時自動補進「Email對照表」並繞過網域檢查
-  //    （仍受名單校核；格式同名冊：[姓名, 信箱, 身分]）。姓名/身分變更時登入會自動對齊。
-  EXTRA_ROSTER: [
-    ["詩穎老師", "b002@mail2.chshs.ntpc.edu.tw", "管理員"]  // 新北中和高中教學組長，共作測試
-  ],
   // 🌐 GitHub Pages 前端網址（老師實際使用的介面；信件連結也指向這裡）
   FRONTEND_URL: PropertiesService.getScriptProperties().getProperty("FRONTEND_URL") || "https://cagoooo.github.io/smes-substitute/",
   // 🔑 Google 登入 OAuth Client ID（設定後會嚴格驗證 id_token 的 aud；未設定時僅驗 email）
@@ -453,7 +448,7 @@ function getSystemInitDataFor_(email, opts) {
   opts = opts || {};
   const ss = SpreadsheetApp.getActiveSpreadsheet();
 
-  // 0. 特許協助帳號自癒：若此信箱屬 EXTRA_ROSTER 且尚未在名冊，自動補列（只有特許信箱登入才會觸發）
+  // 0. 特許協助帳號自癒：若此信箱屬特許協助名冊 且尚未在名冊，自動補列（只有特許信箱登入才會觸發）
   ensureExtraRoster_(email);
 
   // 1. 網域檢查（CONFIG.ALLOWED_DOMAINS 有設定才啟用；多網域用逗號分隔）
@@ -465,7 +460,7 @@ function getSystemInitDataFor_(email, opts) {
       return {
         error: "DOMAIN_WRONG",
         email: email,
-        msg: "請切換至學校提供的 Google 帳號 (@smes.tyc.edu.tw / @mail2.smes.tyc.edu.tw)"
+        msg: "請切換至學校提供的 Google 帳號 (@" + allowList.join(" / @") + ")"
       };
     }
   }
@@ -1119,7 +1114,7 @@ function getFeeSettings_() {
 }
 
 /**
- * 🧰 批次重建 Email對照表：2 位管理員 + 傳入的教師名單（身分=教師），並逐人產生登入代碼。
+ * 🧰 批次重建 Email對照表：本校管理員 + 傳入的教師名單（身分=教師），並逐人產生登入代碼。
  * rows: [[姓名, 信箱], ...]
  */
 function importRoster_(rows) {
@@ -1128,8 +1123,7 @@ function importRoster_(rows) {
   sh.clear();
   // 三欄即可（身分驗證讀 姓名/信箱/身分；Google 登入不需登入代碼欄）
   const out = [["姓名", "信箱", "身分"]];
-  out.push(["阿凱老師", "ipad@mail2.smes.tyc.edu.tw", "管理員"]);
-  out.push(["系統維護", "cagooo@gmail.com", "管理員"]);
+  seedAdmins_().forEach(function (r) { out.push(r); });
   (rows || []).forEach(function (r) {
     out.push([String(r[0]).trim(), String(r[1]).trim(), "教師"]);
   });
@@ -1378,19 +1372,39 @@ const CacheHelper_ = {
 };
 
 /**
- * 🤝 取得特許協助信箱清單（小寫），供網域檢查繞過使用。
+ * 🏫 各校自己的帳號設定：寫在 gas/School.local.js（不進公開 repo，範例見 School.local.example.js）。
+ *    沒有這個檔案時一律視為「沒有任何預設帳號」。
  */
-function extraAllowedEmails_() {
-  return (CONFIG.EXTRA_ROSTER || []).map(function (r) { return String(r[1]).toLowerCase(); });
+function schoolLocal_() {
+  return (typeof SCHOOL_LOCAL !== "undefined" && SCHOOL_LOCAL) ? SCHOOL_LOCAL : {};
+}
+
+/** 🔑 初始化／重建名單時要放入的管理員；未設定時用執行者本人的帳號 */
+function seedAdmins_() {
+  const list = schoolLocal_().seedAdmins;
+  if (list && list.length) return list;
+  return [["系統管理員", Session.getEffectiveUser().getEmail(), "管理員"]];
+}
+
+/** 🤝 特許協助名冊 [姓名, 信箱, 身分]：登入時自動補進「Email對照表」並繞過網域檢查 */
+function extraRoster_() {
+  return schoolLocal_().extraRoster || [];
 }
 
 /**
- * 🤝 自癒補名冊：若登入者屬 EXTRA_ROSTER 且尚未在「Email對照表」，自動補上該列並清快取。
+ * 🤝 取得特許協助信箱清單（小寫），供網域檢查繞過使用。
+ */
+function extraAllowedEmails_() {
+  return extraRoster_().map(function (r) { return String(r[1]).toLowerCase(); });
+}
+
+/**
+ * 🤝 自癒補名冊：若登入者屬特許協助名冊且尚未在「Email對照表」，自動補上該列並清快取。
  *    只有特許信箱本人登入時才實際讀表/寫入，一般教師零負擔；idempotent（已存在則不動）。
  */
 function ensureExtraRoster_(email) {
   var lower = String(email || "").toLowerCase();
-  var extra = (CONFIG.EXTRA_ROSTER || []).filter(function (r) { return String(r[1]).toLowerCase() === lower; });
+  var extra = extraRoster_().filter(function (r) { return String(r[1]).toLowerCase() === lower; });
   if (!extra.length) return;
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var s = ss.getSheetByName(CONFIG.sheetEmail);
